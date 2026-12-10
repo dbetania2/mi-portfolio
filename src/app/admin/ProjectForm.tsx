@@ -1,20 +1,21 @@
 'use client'
 
-import { useState, useRef, ChangeEvent } from 'react'
-import Image from 'next/image'
+import { useState } from 'react'
 import styles from './AdminPanel.module.css'
-import { EditableProject, uploadProjectImage } from './actions'
-import { techIcons } from '@/lib/techIcons'
+import ProjectMediaSection from './ProjectMediaSection'
+import RichDescriptionEditor from './RichDescriptionEditor'
+import type { EditableProject } from './actions'
+import type { AdminCategory, AdminTechnology } from './catalogActions'
 
 interface ProjectFormProps {
   initialProject: EditableProject
+  categories: AdminCategory[]
+  technologies: AdminTechnology[]
   onCancel: () => void
   onSave: (project: EditableProject) => Promise<void>
   isSaving: boolean
   saveStatus: { type: 'success' | 'error'; text: string } | null
 }
-
-const CATALOG_TECHS = Object.keys(techIcons).sort((a, b) => a.localeCompare(b))
 
 function slugify(text: string): string {
   return text
@@ -27,6 +28,8 @@ function slugify(text: string): string {
 
 export default function ProjectForm({
   initialProject,
+  categories,
+  technologies,
   onCancel,
   onSave,
   isSaving,
@@ -34,17 +37,10 @@ export default function ProjectForm({
 }: ProjectFormProps) {
   const [form, setForm] = useState<EditableProject>(initialProject)
   const [newTagInput, setNewTagInput] = useState('')
-  const [galleryUrlInput, setGalleryUrlInput] = useState('')
-  const [isUploadingCover, setIsUploadingCover] = useState(false)
-  const [isUploadingGallery, setIsUploadingGallery] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
-
-  const coverFileRef = useRef<HTMLInputElement>(null)
-  const galleryFileRef = useRef<HTMLInputElement>(null)
 
   const isNew = !initialProject.id
 
-  // ── MANEJO DE TÍTULO Y SLUG AUTOMÁTICO ──
   const handleTitleChange = (val: string) => {
     setForm((prev) => ({
       ...prev,
@@ -53,18 +49,23 @@ export default function ProjectForm({
     }))
   }
 
-  // ── GESTIÓN DE TECNOLOGÍAS (TAGS) ──
   const handleAddTag = (techName?: string) => {
     const raw = techName !== undefined ? techName : newTagInput
     const trimmed = raw.trim()
     if (!trimmed) return
-    if (form.tech_stack.includes(trimmed)) {
+
+    const existing = technologies.find(
+      (t) => t.name.toLowerCase() === trimmed.toLowerCase()
+    )
+    const canonical = existing ? existing.name : trimmed
+
+    if (form.tech_stack.includes(canonical)) {
       if (techName === undefined) setNewTagInput('')
       return
     }
     setForm((prev) => ({
       ...prev,
-      tech_stack: [...prev.tech_stack, trimmed],
+      tech_stack: [...prev.tech_stack, canonical],
     }))
     if (techName === undefined) setNewTagInput('')
   }
@@ -76,174 +77,108 @@ export default function ProjectForm({
     }))
   }
 
-  // ── SUBIDA DE IMAGEN DE PORTADA ──
-  const handleCoverUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setIsUploadingCover(true)
-    setUploadError(null)
-
-    const formData = new FormData()
-    formData.append('file', file)
-
-    const res = await uploadProjectImage(formData)
-    setIsUploadingCover(false)
-
-    if (res.success && res.url) {
-      setForm((prev) => ({ ...prev, image_url: res.url! }))
-    } else {
-      setUploadError(res.error || 'No se pudo subir la imagen de portada.')
-    }
-  }
-
-  // ── SUBIDA DE IMAGEN A LA GALERÍA ──
-  const handleGalleryUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setIsUploadingGallery(true)
-    setUploadError(null)
-
-    const formData = new FormData()
-    formData.append('file', file)
-
-    const res = await uploadProjectImage(formData)
-    setIsUploadingGallery(false)
-
-    if (res.success && res.url) {
-      setForm((prev) => ({
-        ...prev,
-        images: [...(prev.images || []), res.url!],
-      }))
-    } else {
-      setUploadError(res.error || 'No se pudo subir la imagen a la galería.')
-    }
-  }
-
-  const handleAddGalleryUrl = () => {
-    const trimmed = galleryUrlInput.trim()
-    if (!trimmed) return
-    setForm((prev) => ({
-      ...prev,
-      images: [...(prev.images || []), trimmed],
-    }))
-    setGalleryUrlInput('')
-  }
-
-  const handleRemoveGalleryImage = (indexToRemove: number) => {
-    setForm((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, idx) => idx !== indexToRemove),
-    }))
-  }
-
-  // ── SUBMIT DEL FORMULARIO ──
   const handleSubmit = async (publishStatus: boolean) => {
-    const toSave: EditableProject = {
+    await onSave({
       ...form,
       is_published: publishStatus,
-    }
-    await onSave(toSave)
+    })
   }
 
+  const techIconByName = new Map(
+    technologies.map((t) => [t.name, Boolean(t.icon_url)])
+  )
+
   return (
-    <div className={styles.editorCard}>
-      {/* ── ENCABEZADO DEL FORMULARIO ── */}
-      <div className={styles.editorHeader}>
-        <div>
-          <button type="button" onClick={onCancel} className={styles.topBtn} style={{ marginBottom: '0.5rem' }}>
-            &lt; Volver al Dashboard
-          </button>
-          <h2 className={styles.editorTitle}>
-            {isNew ? '> Crear Nuevo Proyecto' : `> Editando: ${form.title || 'Proyecto'}`}
-          </h2>
+    <div>
+      <div className={styles.pageHeader}>
+        <div className={styles.pageTitleWrap}>
+          <h1 className={styles.pageTitle}>
+            {isNew ? 'Nuevo proyecto' : `Editando: ${form.title || 'Proyecto'}`}
+          </h1>
+          <p className={styles.pageSubtitle}>
+            Completá los datos y elegí si querés guardarlo como borrador o publicarlo
+          </p>
         </div>
 
-        <span
-          className={`${styles.badge} ${
-            form.is_published ? styles.badgePublished : styles.badgeDraft
-          }`}
-        >
-          {form.is_published ? '● Estado actual: Publicado' : '○ Estado actual: Borrador'}
-        </span>
+        <button type="button" onClick={onCancel} className={styles.secondaryPillBtn}>
+          &lt; Volver a Proyectos
+        </button>
       </div>
 
-      {uploadError && (
-        <div className={`${styles.statusMessage} ${styles.statusError}`}>
-          ✗ {uploadError}
-        </div>
-      )}
-
+      {uploadError && <div className={styles.alertError}>{uploadError}</div>}
       {saveStatus && (
-        <div
-          className={`${styles.statusMessage} ${
-            saveStatus.type === 'success' ? styles.statusSuccess : styles.statusError
-          }`}
-        >
+        <div className={saveStatus.type === 'success' ? styles.alertSuccess : styles.alertError}>
           {saveStatus.text}
         </div>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(form.is_published) }}>
-        {/* ── SECCIÓN 1: INFORMACIÓN GENERAL ── */}
-        <fieldset className={styles.formSection}>
-          <legend className={styles.sectionTitle}>1. Información General</legend>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          handleSubmit(form.is_published)
+        }}
+      >
+        {/* 1. INFORMACIÓN GENERAL */}
+        <section className={styles.cardSection}>
+          <h2 className={styles.cardSectionTitle}>1. Información general</h2>
 
-          <div className={styles.formGrid2} style={{ marginBottom: '1rem' }}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Nombre del Proyecto *</label>
+          <div className={styles.grid2} style={{ marginBottom: '1rem' }}>
+            <div className={styles.field}>
+              <label className={styles.label}>Nombre del proyecto *</label>
               <input
                 type="text"
                 value={form.title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 required
-                placeholder="ej: Sistema de Automatización"
+                placeholder="ej: TicketReader"
                 className={styles.input}
               />
             </div>
 
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Slug (URL pública única) *</label>
+            <div className={styles.field}>
+              <label className={styles.label}>Slug (URL única) *</label>
               <input
                 type="text"
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
                 required
-                placeholder="ej: sistema-automatizacion"
+                placeholder="ej: ticket-reader"
                 className={styles.input}
               />
             </div>
           </div>
 
-          <div className={styles.formGrid3} style={{ marginBottom: '1rem' }}>
-            <div className={styles.formGroup}>
+          <div className={styles.grid3} style={{ marginBottom: '1rem' }}>
+            <div className={styles.field}>
               <label className={styles.label}>Categoría *</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className={styles.select}
               >
-                <option value="Desarrollo de software">Desarrollo de software</option>
-                <option value="Automatización de procesos">Automatización de procesos</option>
-                <option value="Datos y Análisis">Datos y Análisis</option>
-                <option value="Diseño UI/UX">Diseño UI/UX</option>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+                {!categories.some((c) => c.slug.toLowerCase() === form.category.toLowerCase()) &&
+                  form.category && <option value={form.category}>{form.category}</option>}
               </select>
             </div>
 
-            <div className={styles.formGroup}>
+            <div className={styles.field}>
               <label className={styles.label}>Rol desempeñado</label>
               <input
                 type="text"
                 value={form.role || ''}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                placeholder="ej: Full Stack Developer / UX"
+                placeholder="ej: Full Stack Developer"
                 className={styles.input}
               />
             </div>
 
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Fecha de Realización</label>
+            <div className={styles.field}>
+              <label className={styles.label}>Fecha de realización</label>
               <input
                 type="date"
                 value={form.completed_at || ''}
@@ -253,60 +188,78 @@ export default function ProjectForm({
             </div>
           </div>
 
-          <div className={styles.formGroup} style={{ marginBottom: '1rem' }}>
-            <label className={styles.label}>Descripción Breve (aparece en tarjetas y listados)</label>
+          <div className={styles.field} style={{ marginBottom: '1rem' }}>
+            <label className={styles.label}>
+              Descripción breve (se ve junto a la imagen del proyecto y en tarjetas)
+            </label>
             <textarea
               value={form.short_description}
               onChange={(e) => setForm({ ...form, short_description: e.target.value })}
-              rows={2}
-              placeholder="Resumen conciso del objetivo y resultado del proyecto..."
+              rows={3}
+              placeholder="Resumen claro y conciso del proyecto..."
               className={styles.textarea}
             />
           </div>
 
-          <div className={styles.formGroup} style={{ marginBottom: '1rem' }}>
-            <label className={styles.label}>Descripción Detallada (vista completa del proyecto)</label>
-            <textarea
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              rows={5}
-              placeholder="Explicación detallada de la arquitectura, desafíos técnicos y soluciones implementadas..."
-              className={styles.textarea}
-            />
-          </div>
+          <RichDescriptionEditor
+            value={form.description}
+            onChange={(nextVal) => setForm({ ...form, description: nextVal })}
+          />
 
-          {/* Tecnologías utilizadas */}
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Tecnologías utilizadas (Stack)</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          {/* Stack tecnológico del proyecto */}
+          <div className={styles.field}>
+            <label className={styles.label}>Herramientas / Stack del proyecto</label>
+
+            <div className={styles.pillsRow} style={{ marginBottom: '0.65rem' }}>
               {form.tech_stack.length === 0 && (
-                <span style={{ color: '#6b7280', fontSize: '0.9rem' }}>Sin tecnologías asignadas.</span>
-              )}
-              {form.tech_stack.map((t) => (
-                <span key={t} className={styles.badge} style={{ background: '#242432', color: '#ffea00', border: '1px solid #3a3a4c' }}>
-                  {t}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTag(t)}
-                    style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', marginLeft: '4px' }}
-                    title="Quitar"
-                  >
-                    ×
-                  </button>
+                <span style={{ color: '#8c4a6b', fontSize: '0.98rem' }}>
+                  Todavía no seleccionaste herramientas.
                 </span>
-              ))}
+              )}
+              {form.tech_stack.map((t) => {
+                const hasIcon = techIconByName.get(t)
+                return (
+                  <span key={t} className={styles.tagPill}>
+                    <span style={{ color: hasIcon ? '#16a34a' : '#8c4a6b' }}>
+                      {hasIcon ? '●' : '○'}
+                    </span>
+                    {t}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(t)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#c72d70',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        marginLeft: '2px',
+                      }}
+                      aria-label={`Quitar ${t}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                )
+              })}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: '0.75rem' }}>
+            <div className={styles.grid2}>
               <select
                 value=""
-                onChange={(e) => { if (e.target.value) handleAddTag(e.target.value) }}
+                onChange={(e) => {
+                  if (e.target.value) handleAddTag(e.target.value)
+                }}
                 className={styles.select}
               >
-                <option value="">+ Seleccionar del catálogo...</option>
-                {CATALOG_TECHS.map((tech) => (
-                  <option key={tech} value={tech} disabled={form.tech_stack.includes(tech)}>
-                    {tech} {form.tech_stack.includes(tech) ? '✓' : ''}
+                <option value="">+ Seleccionar del Stack...</option>
+                {technologies.map((t) => (
+                  <option
+                    key={t.id ?? t.name}
+                    value={t.name}
+                    disabled={form.tech_stack.includes(t.name)}
+                  >
+                    {t.name} ({t.category}) {form.tech_stack.includes(t.name) ? '✓' : ''}
                   </option>
                 ))}
               </select>
@@ -316,151 +269,42 @@ export default function ProjectForm({
                   type="text"
                   value={newTagInput}
                   onChange={(e) => setNewTagInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTag() } }}
-                  placeholder="O escribir nueva tech y presionar Enter..."
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      handleAddTag()
+                    }
+                  }}
+                  placeholder="O escribir nueva herramienta..."
                   className={styles.input}
                 />
-                <button type="button" onClick={() => handleAddTag()} className={styles.topBtn}>
+                <button
+                  type="button"
+                  onClick={() => handleAddTag()}
+                  className={styles.secondaryPillBtn}
+                >
                   + Añadir
                 </button>
               </div>
             </div>
           </div>
-        </fieldset>
+        </section>
 
-        {/* ── SECCIÓN 2: RECURSOS VISUALES Y ENLACES ── */}
-        <fieldset className={styles.formSection}>
-          <legend className={styles.sectionTitle}>2. Recursos Visuales y Enlaces</legend>
+        {/* 2. IMÁGENES Y ENLACES */}
+        <ProjectMediaSection form={form} setForm={setForm} onError={setUploadError} />
 
-          {/* Imagen de Portada Principal */}
-          <div className={styles.formGroup} style={{ marginBottom: '1.5rem' }}>
-            <label className={styles.label}>Imagen de Portada Principal</label>
-            <div className={styles.imageUploadBox}>
-              <div className={styles.previewContainer}>
-                {form.image_url ? (
-                  <Image src={form.image_url} alt="Portada" width={180} height={120} className={styles.previewImg} />
-                ) : (
-                  <div className={styles.previewEmpty}>Sin portada asignada</div>
-                )}
-              </div>
+        {/* 3. PUBLICACIÓN Y ORDEN */}
+        <section className={styles.cardSection}>
+          <h2 className={styles.cardSectionTitle}>3. Publicación y prioridad</h2>
 
-              <div className={styles.uploadControls}>
-                <input
-                  type="file"
-                  ref={coverFileRef}
-                  onChange={handleCoverUpload}
-                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                  style={{ display: 'none' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => coverFileRef.current?.click()}
-                  className={styles.uploadFileBtn}
-                  disabled={isUploadingCover}
-                >
-                  {isUploadingCover ? 'Subiendo archivo a Supabase Storage...' : '📁 Subir imagen desde tu dispositivo'}
-                </button>
-
-                <input
-                  type="text"
-                  value={form.image_url}
-                  onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                  placeholder="O ingresá una URL directa (https://...)"
-                  className={styles.input}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Galería de Imágenes */}
-          <div className={styles.formGroup} style={{ marginBottom: '1.5rem' }}>
-            <label className={styles.label}>Galería de Capturas Adicionales ({form.images?.length || 0})</label>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
-              <input
-                type="file"
-                ref={galleryFileRef}
-                onChange={handleGalleryUpload}
-                accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                style={{ display: 'none' }}
-              />
-              <button
-                type="button"
-                onClick={() => galleryFileRef.current?.click()}
-                className={styles.uploadFileBtn}
-                disabled={isUploadingGallery}
-              >
-                {isUploadingGallery ? 'Subiendo captura...' : '📁 Subir captura a galería'}
-              </button>
-
-              <div style={{ display: 'flex', gap: '0.5rem', flex: 1, minWidth: '240px' }}>
-                <input
-                  type="text"
-                  value={galleryUrlInput}
-                  onChange={(e) => setGalleryUrlInput(e.target.value)}
-                  placeholder="O agregar URL de imagen..."
-                  className={styles.input}
-                />
-                <button type="button" onClick={handleAddGalleryUrl} className={styles.topBtn}>
-                  + Añadir URL
-                </button>
-              </div>
-            </div>
-
-            {form.images && form.images.length > 0 && (
-              <div className={styles.galleryGrid}>
-                {form.images.map((imgUrl, idx) => (
-                  <div key={`${imgUrl}-${idx}`} className={styles.galleryItem}>
-                    <Image src={imgUrl} alt={`Captura ${idx + 1}`} width={140} height={80} className={styles.galleryImg} />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveGalleryImage(idx)}
-                      className={styles.removeGalleryBtn}
-                      title="Eliminar de galería"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Enlaces: GitHub y Live */}
-          <div className={styles.formGrid2}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>URL Repositorio GitHub</label>
-              <input
-                type="url"
-                value={form.github_url}
-                onChange={(e) => setForm({ ...form, github_url: e.target.value })}
-                placeholder="https://github.com/..."
-                className={styles.input}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>URL Demostración en Vivo (Demo / Sitio)</label>
-              <input
-                type="url"
-                value={form.live_url}
-                onChange={(e) => setForm({ ...form, live_url: e.target.value })}
-                placeholder="https://misitio.com"
-                className={styles.input}
-              />
-            </div>
-          </div>
-        </fieldset>
-
-        {/* ── SECCIÓN 3: PUBLICACIÓN Y ORDEN ── */}
-        <fieldset className={styles.formSection}>
-          <legend className={styles.sectionTitle}>3. Publicación y Visibilidad</legend>
-
-          <div className={styles.formGrid3}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Estado del Proyecto</label>
+          <div className={styles.grid3}>
+            <div className={styles.field}>
+              <label className={styles.label}>Estado</label>
               <select
                 value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value as EditableProject['status'] })}
+                onChange={(e) =>
+                  setForm({ ...form, status: e.target.value as EditableProject['status'] })
+                }
                 className={styles.select}
               >
                 <option value="finalizado">Finalizado</option>
@@ -469,20 +313,8 @@ export default function ProjectForm({
               </select>
             </div>
 
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Visibilidad Inicial</label>
-              <select
-                value={form.is_published ? 'published' : 'draft'}
-                onChange={(e) => setForm({ ...form, is_published: e.target.value === 'published' })}
-                className={styles.select}
-              >
-                <option value="published">● Publicado (Visible en la web)</option>
-                <option value="draft">○ Borrador (Oculto al público)</option>
-              </select>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Orden de aparición (Prioridad)</label>
+            <div className={styles.field}>
+              <label className={styles.label}>Orden de aparición</label>
               <input
                 type="number"
                 value={form.order_index}
@@ -490,46 +322,68 @@ export default function ProjectForm({
                 className={styles.input}
               />
             </div>
-          </div>
 
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                style={{ width: '18px', height: '18px', accentColor: '#ffea00' }}
-              />
-              <span className={styles.label} style={{ color: '#fff' }}>
-                ★ Destacar en la página de inicio (Home carrusel)
-              </span>
-            </label>
+            <div className={styles.field} style={{ justifyContent: 'flex-end' }}>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.55rem',
+                  cursor: 'pointer',
+                  paddingBottom: '0.55rem',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={form.featured}
+                  onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                  style={{ width: '18px', height: '18px', accentColor: '#ec5a9b' }}
+                />
+                <span style={{ fontSize: '1.05rem', color: '#35152d' }}>
+                  ★ Destacar en Home
+                </span>
+              </label>
+            </div>
           </div>
-        </fieldset>
+        </section>
 
-        {/* ── BARRA DE ACCIONES INFERIOR ── */}
-        <div className={styles.formActionBar}>
-          <button type="button" onClick={onCancel} className={styles.btnCancel} disabled={isSaving}>
+        {/* Acciones finales */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+            marginTop: '1rem',
+          }}
+        >
+          <button
+            type="button"
+            onClick={onCancel}
+            className={styles.secondaryPillBtn}
+            disabled={isSaving}
+          >
             Cancelar
           </button>
 
-          <div className={styles.btnGroup}>
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => handleSubmit(false)}
-              className={styles.btnSaveDraft}
+              className={styles.secondaryPillBtn}
               disabled={isSaving}
             >
-              {isSaving ? 'Guardando...' : 'Guardar como Borrador'}
+              {isSaving ? 'Guardando...' : 'Guardar borrador'}
             </button>
 
             <button
               type="button"
               onClick={() => handleSubmit(true)}
-              className={styles.btnSavePublish}
+              className={styles.primaryPillBtn}
               disabled={isSaving}
             >
-              {isSaving ? 'Guardando...' : 'Guardar y Publicar ✓'}
+              {isSaving ? 'Guardando...' : 'Guardar y publicar'}
             </button>
           </div>
         </div>
@@ -537,4 +391,3 @@ export default function ProjectForm({
     </div>
   )
 }
-
