@@ -1,0 +1,163 @@
+.richRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  color: var(--accent);
+  line-height: 1.75;
+  font-size: 1.18rem;
+  overflow-wrap: break-word;
+}
+
+/* Vista previa dentro del panel Admin (paleta clara fija) */
+.adminPreview {
+  --accent: #35152d;
+  --hot-pink: #c72d70;
+  --secondary: #c72d70;
+  --primary: #ec5a9b;
+  --panel-border: rgba(236, 90, 155, 0.35);
+  --badge-bg: #fce4ec;
+  --frame-bg: #fff9f4;
+  --divider: rgba(199, 45, 112, 0.2);
+}
+
+.heading {
+  color: var(--hot-pink);
+  font-size: 1.55rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0.6rem 0 0 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px dashed var(--panel-border);
+}
+
+.subheading {
+  color: var(--secondary);
+  font-size: 1.3rem;
+  letter-spacing: 0.5px;
+  margin: 0.35rem 0 0 0;
+}
+
+.paragraph {
+  margin: 0;
+  font-size: 1.18rem;
+  line-height: 1.8;
+  color: var(--accent);
+}
+
+.strong {
+  color: var(--hot-pink);
+  font-weight: bold;
+}
+
+.em {
+  font-style: italic;
+}
+
+.inlineCode {
+  background: var(--badge-bg);
+  color: var(--secondary);
+  border: 1px solid var(--panel-border);
+  padding: 0.1rem 0.45rem;
+  font-family: var(--font, monospace);
+  font-size: 1.05rem;
+}
+
+:global(:root:not([data-theme='light'])) .richRoot:not(.adminPreview) .inlineCode {
+  color: var(--cyan-accent);
+}
+
+.link {
+  color: var(--hot-pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  opacity: 0.85;
+}
+
+/* Listas */
+.bulletList,
+.orderedList {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.bulletList li::marker,
+.orderedList li::marker {
+  color: var(--hot-pink);
+}
+
+/* Nota destacada / Callout */
+.callout {
+  margin: 0.25rem 0;
+  padding: 0.85rem 1.15rem;
+  border-left: 4px solid var(--hot-pink);
+  background: var(--badge-bg);
+  color: var(--accent);
+  font-size: 1.12rem;
+}
+
+/* Bloque de código */
+.codeBlock {
+  margin: 0.25rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--frame-bg);
+  border: 1.5px solid var(--panel-border);
+  color: var(--accent);
+  font-family: var(--font, monospace);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.divider {
+  border: none;
+  border-top: 1px dashed var(--panel-border);
+  margin: 0.5rem 0;
+}
+
+/* ── TABLAS RESPONSIVE ── */
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.35rem 0;
+  border: 1.5px solid var(--panel-border);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 1.08rem;
+  min-width: 420px;
+}
+
+.table th {
+  background: var(--badge-bg);
+  color: var(--hot-pink);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 0.7rem 1rem;
+  border-bottom: 2px solid var(--panel-border);
+}
+
+.table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--divider);
+  color: var(--accent);
+  vertical-align: top;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: rgba(236, 90, 155, 0.06);
+}
+

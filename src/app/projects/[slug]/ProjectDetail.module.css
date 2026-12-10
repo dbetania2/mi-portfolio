@@ -36,19 +36,26 @@
 }
 
 .title {
-  color: #ff1e8a;
+  color: var(--hot-pink);
   text-transform: uppercase;
   font-size: clamp(1.8rem, 4vw, 2.8rem);
   line-height: 1.15;
-  text-shadow: 0 0 10px rgba(255, 30, 138, 0.4);
+  text-shadow: 0 0 10px var(--hot-pink-glow);
   word-break: break-word;
   overflow-wrap: break-word;
   margin: 0;
 }
 
+.metaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
 .categoryBadge {
   align-self: flex-start;
-  background: rgba(113, 24, 60, 0.35);
+  background: var(--badge-bg);
   color: var(--cyan-accent);
   border: 1px solid var(--cyan-accent);
   box-shadow: 0 0 6px var(--cyan-shadow);
@@ -57,6 +64,15 @@
   font-size: 0.95rem;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+}
+
+.metaBadge {
+  background: var(--panel-bg);
+  color: var(--accent);
+  border: 1px solid var(--panel-border);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font);
+  font-size: 0.95rem;
 }
 
 /* ── GRILLA DE 2 COLUMNAS (DESKTOP 7 + 5) ── */
@@ -85,9 +101,9 @@
 
 /* ── BLOQUE 2: DESCRIPCIÓN ── */
 .descriptionBox {
-  background: rgba(11, 7, 26, 0.6);
-  border: 1px solid rgba(211, 26, 100, 0.3);
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 0 15px var(--card-shadow);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -97,10 +113,10 @@
 }
 
 .sectionHeading {
-  color: #ff1e8a;
+  color: var(--hot-pink);
   font-size: 1.35rem;
   letter-spacing: 1px;
-  border-bottom: 1px dashed rgba(211, 26, 100, 0.3);
+  border-bottom: 1px dashed var(--panel-border);
   padding-bottom: 0.4rem;
   margin: 0;
 }
@@ -115,9 +131,9 @@
 
 /* ── BLOQUE 3: TECNOLOGÍAS Y ACCIONES ── */
 .techAndActionsBox {
-  background: rgba(11, 7, 26, 0.6);
-  border: 1px solid rgba(211, 26, 100, 0.3);
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 0 15px var(--card-shadow);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -139,7 +155,7 @@
   gap: 1rem;
   margin-top: 0.5rem;
   padding-top: 1rem;
-  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  border-top: 1px dashed var(--divider);
 }
 
 .singleAction {
@@ -148,10 +164,10 @@
 
 /* Botón Primario: VISITAR SITIO */
 .btnPrimary {
-  background: #ff1e8a;
-  color: #080511;
-  border: 3px solid #ff1e8a;
-  box-shadow: 3px 3px 0px #00f0ff;
+  background: var(--hot-pink);
+  color: var(--on-accent);
+  border: 3px solid var(--hot-pink);
+  box-shadow: 3px 3px 0px var(--electric);
   font-family: var(--font);
   font-size: 1.15rem;
   font-weight: bold;
@@ -168,18 +184,18 @@
 }
 
 .btnPrimary:hover {
-  background: #ff3399;
-  color: #000;
-  box-shadow: 1px 1px 0px #00f0ff, 0 0 12px rgba(255, 30, 138, 0.6);
+  background: var(--hot-pink-hover);
+  color: var(--on-accent);
+  box-shadow: 1px 1px 0px var(--electric), 0 0 12px var(--hot-pink-glow);
   transform: translate(2px, 2px);
 }
 
 /* Botón Secundario: GITHUB */
 .btnSecondary {
-  background: rgba(8, 5, 17, 0.7);
+  background: var(--surface-btn);
   color: var(--accent);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--subtle-border);
+  box-shadow: 2px 2px 0px var(--card-shadow);
   font-family: var(--font);
   font-size: 1.15rem;
   padding: 0.75rem 1rem;
@@ -195,10 +211,24 @@
 }
 
 .btnSecondary:hover {
-  border-color: #00f0ff;
-  color: #fff;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
-  background: rgba(0, 240, 255, 0.08);
+  border-color: var(--electric);
+  color: var(--accent);
+  box-shadow: 0 0 10px var(--electric-glow);
+  background: var(--electric-soft);
+}
+
+/* ── BLOQUE 4: DESCRIPCIÓN EXTENDIDA DEBAJO DE LA IMAGEN (ANCHO COMPLETO) ── */
+.extendedBox {
+  margin-top: 2.25rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 0 15px var(--card-shadow);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  overflow-wrap: break-word;
 }
 
 /* ── RESPONSIVE (MOBILE & TABLET) ── */
@@ -238,7 +268,8 @@
   }
 
   .descriptionBox,
-  .techAndActionsBox {
+  .techAndActionsBox,
+  .extendedBox {
     padding: 1.25rem 1rem;
   }
 }
