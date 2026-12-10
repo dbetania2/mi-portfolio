@@ -207,3 +207,12 @@
     background: var(--bg);
   }
 }
+
+/* ── MODO DÍA: sin scanlines oscuras y sombra suave ── */
+:global([data-theme='light']) .window {
+  box-shadow: 8px 8px 0px var(--card-shadow);
+}
+
+:global([data-theme='light']) .history {
+  background: var(--bg);
+}

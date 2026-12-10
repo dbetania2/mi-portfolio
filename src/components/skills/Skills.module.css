@@ -84,16 +84,24 @@
   left: 50%;
   z-index: 10;
   transform: translateX(-50%);
-  background: var(--primary);
-  color: var(--accent);
-  padding: 0.25rem 0.5rem;
+  background: #0b071a;
+  color: #ffd6eb;
+  padding: 0.25rem 0.6rem;
   font-family: var(--font);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  border: 2px solid var(--border);
+  border: 2px solid #d31a64;
+  box-shadow: 2px 2px 0px #71183c;
+}
+
+:global([data-theme='light']) .tooltip {
+  background: #fff9f4;
+  color: #160712;
+  border: 2px solid #c72d70;
+  box-shadow: 2px 2px 0px #ec5a9b;
 }
 
 .iconWrapper:hover .tooltip {

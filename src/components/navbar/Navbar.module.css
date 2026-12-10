@@ -123,3 +123,8 @@
     display: none;
   }
 }
+/* ── MODO DÍA: barra rosa claro con borde rosa principal ── */
+:global([data-theme='light']) .nav {
+  background: var(--btn-bg);
+  border-bottom-color: var(--primary);
+}

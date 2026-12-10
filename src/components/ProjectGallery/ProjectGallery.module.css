@@ -10,12 +10,12 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background-color: #07040f;
-  border: 2px solid #ff1e8a;
+  background-color: var(--frame-bg);
+  border: 2px solid var(--hot-pink);
   box-shadow: 
-    0 0 15px rgba(255, 30, 138, 0.35),
-    -3px -3px 0px #00f0ff,
-    3px 3px 0px #ff1e8a;
+    0 0 15px var(--hot-pink-glow),
+    -3px -3px 0px var(--electric),
+    3px 3px 0px var(--hot-pink);
   overflow: hidden;
   cursor: pointer;
   display: block;
@@ -40,8 +40,8 @@
   inset: 0;
   background: repeating-linear-gradient(
     0deg,
-    rgba(0, 0, 0, 0.25),
-    rgba(0, 0, 0, 0.25) 2px,
+    var(--img-scanlines),
+    var(--img-scanlines) 2px,
     transparent 2px,
     transparent 4px
   );
@@ -54,25 +54,25 @@
   position: absolute;
   bottom: 0.75rem;
   right: 0.75rem;
-  background: rgba(8, 5, 17, 0.85);
+  background: var(--surface-btn);
   backdrop-filter: blur(4px);
-  color: #00f0ff;
-  border: 1px solid #00f0ff;
+  color: var(--cyan-accent);
+  border: 1px solid var(--cyan-accent);
   font-family: var(--font);
   font-size: 0.95rem;
   letter-spacing: 1px;
   padding: 0.3rem 0.6rem;
   z-index: 3;
   transition: all 0.2s ease;
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+  box-shadow: 0 0 8px var(--electric-glow);
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .mainFrame:hover .expandBadge {
-  background: #00f0ff;
-  color: #080511;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+  background: var(--cyan-accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 12px var(--electric-glow);
 }
 
 /* ── TIRA DE 4 MINIATURAS HORIZONTAL ── */
@@ -86,8 +86,8 @@
 .thumbBtn {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #080511;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: var(--frame-bg);
+  border: 2px solid var(--divider);
   overflow: hidden;
   padding: 0;
   cursor: pointer;
@@ -97,14 +97,14 @@
 
 .thumbBtn:hover {
   opacity: 0.95;
-  border-color: #00f0ff;
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  border-color: var(--cyan-accent);
+  box-shadow: 0 0 8px var(--electric-glow);
 }
 
 .thumbActive {
   opacity: 1;
-  border-color: #ff1e8a !important;
-  box-shadow: 0 0 12px rgba(255, 30, 138, 0.6) !important;
+  border-color: var(--hot-pink) !important;
+  box-shadow: 0 0 12px var(--hot-pink-glow) !important;
   transform: translateY(-2px);
 }
 
@@ -133,7 +133,7 @@
   position: fixed;
   top: 1.5rem;
   right: 1.5rem;
-  background: #080511;
+  background: var(--surface-btn);
   color: var(--accent);
   border: 2px solid var(--secondary);
   box-shadow: 2px 2px 0px var(--secondary);
@@ -179,9 +179,9 @@
 @media (max-width: 768px) {
   .mainFrame {
     box-shadow: 
-      0 0 10px rgba(255, 30, 138, 0.35),
-      -2px -2px 0px #00f0ff,
-      2px 2px 0px #ff1e8a;
+      0 0 10px var(--hot-pink-glow),
+      -2px -2px 0px var(--electric),
+      2px 2px 0px var(--hot-pink);
   }
 
   .expandBadge {

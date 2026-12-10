@@ -33,36 +33,114 @@ html {
   /* Background del Body */
   --bg-scanlines: rgba(0, 0, 0, 0.2);
   --bg-glow: rgba(211, 26, 100, 0.25);
+
+  /* Tokens semánticos (detalle de proyecto, galería, tarjetas) */
+  --hot-pink: #ff1e8a;
+  --hot-pink-hover: #ff3399;
+  --hot-pink-glow: rgba(255, 30, 138, 0.4);
+  --electric: #00f0ff;
+  --electric-glow: rgba(0, 240, 255, 0.35);
+  --electric-soft: rgba(0, 240, 255, 0.08);
+  --on-accent: #080511;
+  --panel-bg: rgba(11, 7, 26, 0.6);
+  --panel-border: rgba(211, 26, 100, 0.3);
+  --divider: rgba(255, 255, 255, 0.1);
+  --badge-bg: rgba(113, 24, 60, 0.35);
+  --frame-bg: #07040f;
+  --surface-btn: rgba(8, 5, 17, 0.7);
+  --subtle-border: rgba(255, 255, 255, 0.25);
+  --img-scanlines: rgba(0, 0, 0, 0.25);
+  --hard-shadow: rgba(0, 0, 0, 0.8);
+  --highlight: #ffea00;
 }
 
+/* ── MODO DÍA: rosa pastel, fucsia suave, crema y bordó ──
+   Fondo #FFF9F4 · Rosa claro #FCE4EC · Rosa principal #EC5A9B
+   Fucsia oscuro #C72D70 · Texto #35152D · Amarillo acento #FFD58A */
 [data-theme='light'] {
-  --bg: #ffe2e4;
-  --primary: #d31a64;
-  --secondary: #71183c;
-  --accent: #11050e;
-  --border: #d31a64;
-  --btn-bg: #ffeef3;
+  --bg: #fff9f4;
+  --primary: #ec5a9b;
+  --secondary: #c72d70;
+  --accent: #35152d;
+  --border: #ec5a9b;
+  --btn-bg: #fff9f4;
 
-  /* Colores Dinámicos para el Rediseño en Modo Claro */
-  --card-bg: #ffebf0; /* Rosa ultra suave/pastel (ni oscuro ni blanco puro) */
-  --card-shadow: rgba(113, 24, 60, 0.15);
-  --title-color: #930d43; /* Magenta oscuro/vino en lugar del amarillo que no se lee */
+  --card-bg: #fff5f8;
+  --card-shadow: rgba(199, 45, 112, 0.14);
+  --title-color: #35152d;
   --title-shadow: transparent;
-  --title-neon: #d31a64; /* Magenta sólido en lugar de rosa brillante */
-  --cyan-accent: #008080; /* Teal/Cyan oscuro para legibilidad */
-  --cyan-shadow: transparent;
-  --magenta-shadow: rgba(211, 26, 100, 0.1);
-  --overlay-bg: rgba(255, 255, 255, 0.3);
+  --title-neon: #c72d70;
+  --cyan-accent: #c72d70;
+  --cyan-shadow: rgba(255, 213, 138, 0.8);
+  --magenta-shadow: rgba(236, 90, 155, 0.18);
+  --overlay-bg: rgba(255, 249, 244, 0.25);
 
-  /* Background del Body en Light Mode */
-  --bg-scanlines: rgba(255, 255, 255, 0.4); /* Líneas blancas traslúcidas en vez de negras */
-  --bg-glow: rgba(255, 255, 255, 0.3);
+  /* Fondo limpio: sin scanlines, solo un halo rosa suave abajo */
+  --bg-scanlines: transparent;
+  --bg-glow: rgba(252, 228, 236, 0.65);
+
+  --hot-pink: #ec5a9b;
+  --hot-pink-hover: #c72d70;
+  --hot-pink-glow: rgba(236, 90, 155, 0.25);
+  --electric: #ffd58a;
+  --electric-glow: rgba(255, 213, 138, 0.7);
+  --electric-soft: rgba(255, 213, 138, 0.25);
+  --on-accent: #ffffff;
+  --panel-bg: rgba(252, 228, 236, 0.5);
+  --panel-border: rgba(236, 90, 155, 0.35);
+  --divider: rgba(199, 45, 112, 0.15);
+  --badge-bg: #fce4ec;
+  --frame-bg: #fff9f4;
+  --surface-btn: #fff9f4;
+  --subtle-border: rgba(199, 45, 112, 0.35);
+  --img-scanlines: transparent;
+  --hard-shadow: rgba(255, 213, 138, 0.9);
+  --highlight: #ffd58a;
 }
 
 [data-theme='light'] body::before,
 [data-theme='light'] body::after {
   opacity: 0.08;
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* En /admin ocultar por completo el fondo global, scanlines y guardas de body */
+body:has([data-admin-root]) {
+  background-color: #fff9f4 !important;
+  background-image: none !important;
+}
+
+body:has([data-admin-root])::before,
+body:has([data-admin-root])::after {
+  display: none !important;
+}
+
+/* Títulos: sin glow difuso sobre crema, sombra pixel sutil */
+[data-theme='light'] .title-neon {
+  text-shadow: 2px 2px 0 var(--magenta-shadow);
+}
+
+/* Botones: fucsia reservado para acciones */
+[data-theme='light'] .pixel-btn {
+  background: var(--primary);
+  color: var(--on-accent);
+  border-color: var(--secondary);
+  box-shadow: 4px 4px 0px var(--secondary);
+}
+
+[data-theme='light'] .pixel-btn:hover {
+  background: var(--secondary);
+  color: var(--on-accent);
+}
+
+[data-theme='light'] .pixel-badge {
+  background: var(--btn-bg);
+  color: var(--secondary);
+  border: 1px solid var(--primary);
+}
+
+[data-theme='light'] .pixel-img-real {
+  filter: none;
 }
 
 /* ── RESET GLOBAL ── */

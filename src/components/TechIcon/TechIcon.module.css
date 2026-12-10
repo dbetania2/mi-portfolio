@@ -8,26 +8,20 @@
 
 .wrapper:hover {
   transform: translateY(-5px) scale(1.1);
-  z-index: 50; 
+  z-index: 50;
 }
-
-
 
 .icon {
   width: 23px;
   height: 18px;
   image-rendering: pixelated;
   margin: 0.5rem;
-
 }
 
 /* ── Variantes de Tamaño ── */
-
-
 .large .icon {
   transform: scale(2);
 }
-
 
 .medium .icon {
   transform: scale(1.5);
@@ -37,26 +31,36 @@
   transform: scale(1.2);
 }
 
-/* Tooltip Universal */
+/* ── Tooltip Universal (Modo Noche: fondo oscuro + letra blanco/rosa claro) ── */
 .tooltip {
   position: absolute;
   bottom: 125%;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--primary);
-  color: var(--accent);
-  padding: 0.3rem 0.6rem;
+  background: #0b071a;
+  color: #ffd6eb;
+  padding: 0.3rem 0.65rem;
   font-family: var(--font);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s;
+  transition: opacity 0.18s ease;
   z-index: 100;
-  border: 2px solid var(--border);
+  border: 2px solid #d31a64;
+  box-shadow: 2px 2px 0px #71183c;
 }
 
-.wrapper:hover .tooltip {
+/* ── Modo Día: fondo claro + letra negra/oscura de alto contraste ── */
+:global([data-theme='light']) .tooltip {
+  background: #fff9f4;
+  color: #160712;
+  border: 2px solid #c72d70;
+  box-shadow: 2px 2px 0px #ec5a9b;
+}
+
+.wrapper:hover .tooltip,
+.wrapper:focus-within .tooltip {
   opacity: 1;
 }
-
