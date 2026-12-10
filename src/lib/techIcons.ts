@@ -1,3 +1,13 @@
+export type TechCategory = 'Frontend' | 'Backend' | 'Tools' | 'Automatización'
+
+export const TECH_CATEGORIES: TechCategory[] = [
+  'Frontend',
+  'Backend',
+  'Tools',
+  'Automatización',
+]
+
+// Respaldo local: solo incluye archivos PNG que existen físicamente en public/icons/tech/
 export const techIcons: Record<string, string> = {
   'Aseprite':          '/icons/tech/aseprite.png',
   'Next.js':           '/icons/tech/nextjs.png',
@@ -7,22 +17,16 @@ export const techIcons: Record<string, string> = {
   'Flask':             '/icons/tech/flask.png',
   'Supabase':          '/icons/tech/supabase.png',
   'Node.js':           '/icons/tech/node.png',
-  'CSS':               '/icons/tech/css.png',
-  'Git':               '/icons/tech/git.png',
   'PowerBI':           '/icons/tech/powerbi.png',
   'JavaScript':        '/icons/tech/javascript.png',
-  'Make':              '/icons/tech/make.png',
   'Activepieces':      '/icons/tech/activepieces.png',
   'Gemini':            '/icons/tech/gemini.png',
   'Groq':              '/icons/tech/groq.png',
   'Google App Script': '/icons/tech/appscript.png',
-  'Zapier':            '/icons/tech/zapier.png',
-  'n8n':               '/icons/tech/n8n.png',
-  'Selenium':          '/icons/tech/selenium.png',
-  'Figma':          '/icons/tech/figma.png',
+  'Figma':             '/icons/tech/figma.png',
 }
 
-export const techCategories: Record<string, 'Frontend' | 'Backend' | 'Tools' | 'Automatización'> = {
+export const techCategories: Record<string, TechCategory> = {
   'Next.js':           'Frontend',
   'React':             'Frontend',
   'TypeScript':        'Frontend',
@@ -35,7 +39,7 @@ export const techCategories: Record<string, 'Frontend' | 'Backend' | 'Tools' | '
   'Git':               'Tools',
   'Aseprite':          'Tools',
   'PowerBI':           'Tools',
-  'Figma':           'Tools',
+  'Figma':             'Tools',
   'Make':              'Automatización',
   'Activepieces':      'Automatización',
   'Gemini':            'Automatización',

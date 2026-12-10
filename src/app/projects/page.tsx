@@ -1,7 +1,9 @@
 import { supabase } from '@/lib/supabase'
+import { getPublicCategories } from '@/lib/catalog'
 import ProjectsClient from './ProjectsClient'
 import Link from 'next/link'
-import styles from './ProjectsClient.module.css' // Importamos los estilos aquí también
+import Image from 'next/image'
+import styles from './ProjectsClient.module.css'
 
 export type Project = {
   id: number
@@ -26,23 +28,41 @@ async function getAllProjects(): Promise<Project[]> {
 }
 
 export default async function ProjectsPage() {
-  const projects = await getAllProjects()
+  const [projects, categories] = await Promise.all([
+    getAllProjects(),
+    getPublicCategories(),
+  ])
 
   return (
-    /* Agregamos la clase .main para que tome los paddings del CSS */
     <main className={styles.main}>
       <div className="container">
-        
-        {/* Agregamos el botón de volver antes del título en su propio bloque */}
         <div>
           <Link href="/" className={styles.back}>
             &lt; Volver al inicio
           </Link>
         </div>
 
-        <h2 className="title-neon">[ TODOS LOS PROYECTOS ]</h2>
-        
-        <ProjectsClient projects={projects} />
+        <header className={styles.headerRow}>
+          <Image
+            src="/images/destello_rosa.svg"
+            alt=""
+            width={26}
+            height={26}
+            className={styles.headerSparkle}
+            aria-hidden="true"
+          />
+          <h2 className={`title-neon ${styles.pageTitle}`}>[ TODOS LOS PROYECTOS ]</h2>
+          <Image
+            src="/images/destello_rosa.svg"
+            alt=""
+            width={26}
+            height={26}
+            className={styles.headerSparkle}
+            aria-hidden="true"
+          />
+        </header>
+
+        <ProjectsClient projects={projects} categories={categories} />
       </div>
     </main>
   )

@@ -4,29 +4,48 @@ import { useState } from 'react'
 import styles from './ProjectsClient.module.css'
 import ProjectCard from '@/components/ProjectCard/ProjectCard'
 import type { Project } from './page'
+import { CategoryItem, DEFAULT_CATEGORIES } from '@/lib/catalog'
 
-const FILTERS = [
-  { label: 'Todos',          value: 'todos' },
-  { label: 'Desarrollo',     value: 'desarrollo' },
-  { label: 'Automatización', value: 'automatizacion' },
-  { label: 'Datos',          value: 'datos' },
-]
-
-export default function ProjectsClient({ projects }: { projects: Project[] }) {
+export default function ProjectsClient({
+  projects,
+  categories = DEFAULT_CATEGORIES,
+}: {
+  projects: Project[]
+  categories?: CategoryItem[]
+}) {
   const [active, setActive] = useState('todos')
 
-  const filtered = active === 'todos'
-    ? projects
-    : projects.filter((p) => p.category === active)
+  const filters = [
+    { label: 'Todos', value: 'todos' },
+    ...categories.map((c) => ({ label: c.name, value: c.slug })),
+  ]
+
+  const filtered =
+    active === 'todos'
+      ? projects
+      : projects.filter((p) => {
+          const cat = (p.category || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+          const target = active
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+          return cat === target || cat.includes(target)
+        })
 
   return (
     <>
       <div className={styles.filters}>
-        {FILTERS.map((f) => (
+        {filters.map((f) => (
           <button
             key={f.value}
+            type="button"
             onClick={() => setActive(f.value)}
-            className={`pixel-btn ${active === f.value ? styles.filterActive : ''}`}
+            className={`pixel-btn ${
+              active === f.value ? styles.filterActive : ''
+            }`}
           >
             {f.label}
           </button>
@@ -40,7 +59,9 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
       </div>
 
       {filtered.length === 0 && (
-        <p className={styles.empty}>No hay proyectos en esta categoría todavía.</p>
+        <p className={styles.empty}>
+          No hay proyectos en esta categoría todavía.
+        </p>
       )}
     </>
   )

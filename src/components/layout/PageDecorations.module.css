@@ -1,0 +1,157 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* ── Patrón damero pixelado en esquinas (modo día) ── */
+.cornerTopLeft,
+.cornerBottomRight {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  background-image: conic-gradient(
+    rgba(248, 187, 208, 0.42) 90deg,
+    rgba(252, 228, 236, 0.25) 90deg 180deg,
+    rgba(248, 187, 208, 0.42) 180deg 270deg,
+    rgba(252, 228, 236, 0.25) 270deg
+  );
+  background-size: 40px 40px;
+  image-rendering: pixelated;
+}
+
+.cornerTopLeft {
+  top: 60px;
+  left: 0;
+  width: 160px;
+  height: 160px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 75%, 25% 75%, 25% 100%, 0 100%
+  );
+}
+
+.cornerBottomRight {
+  bottom: 0;
+  right: 0;
+  width: 220px;
+  height: 220px;
+  clip-path: polygon(
+    100% 0, 100% 100%, 0 100%, 0 80%, 20% 80%, 20% 60%, 40% 60%, 40% 40%, 60% 40%, 60% 20%, 80% 20%, 80% 0
+  );
+}
+
+:global([data-theme='light']) .cornerTopLeft,
+:global([data-theme='light']) .cornerBottomRight {
+  opacity: 1;
+}
+
+/* ── Destellos SVG fijos mientras scrolleás ── */
+.sparkle {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0.42;
+  animation: twinkleFixed 3.6s ease-in-out infinite;
+}
+
+:global([data-theme='light']) .sparkle {
+  opacity: 0.88;
+}
+
+:global([data-theme='light']) .sparkleWarm {
+  filter: hue-rotate(55deg) saturate(1.25) brightness(1.12);
+}
+
+/* Izquierda */
+.sLeftTop {
+  top: 16%;
+  left: 10%;
+  animation-delay: 0.1s;
+}
+
+.sLeftUpperMid {
+  top: 35%;
+  left: 4.5%;
+  animation-delay: 0.9s;
+}
+
+.sLeftLowerMid {
+  top: 58%;
+  left: 6.5%;
+  animation-delay: 1.7s;
+}
+
+.sLeftBottom {
+  bottom: 18%;
+  left: 9.5%;
+  animation-delay: 0.5s;
+}
+
+/* Zona Hero / Centro sutil */
+.sHeroCenterTop {
+  top: 19%;
+  left: 43%;
+  animation-delay: 1.3s;
+}
+
+.sHeroCenterBot {
+  bottom: 14%;
+  right: 16%;
+  animation-delay: 2.1s;
+}
+
+/* Derecha */
+.sRightTop {
+  top: 19%;
+  right: 8%;
+  animation-delay: 0.4s;
+}
+
+.sRightUpperMid {
+  top: 30%;
+  right: 3.8%;
+  animation-delay: 1.5s;
+}
+
+.sRightLowerMid {
+  top: 62%;
+  right: 7%;
+  animation-delay: 0.8s;
+}
+
+.sRightBottom {
+  bottom: 23%;
+  right: 9.5%;
+  animation-delay: 1.9s;
+}
+
+@keyframes twinkleFixed {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@media (max-width: 768px) {
+  .sHeroCenterTop,
+  .sLeftUpperMid,
+  .sRightUpperMid {
+    display: none;
+  }
+
+  .cornerTopLeft {
+    width: 100px;
+    height: 100px;
+  }
+
+  .cornerBottomRight {
+    width: 130px;
+    height: 130px;
+  }
+}
+

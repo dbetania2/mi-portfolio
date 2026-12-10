@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import Navbar from '@/components/navbar/Navbar'
-import Footer from '@/components/footer/Footer'
-import ChatBot from '@/components/chat/ChatBot'
-import Maintenance from '@/components/maintenance/Maintenance'
+import SiteShell from '@/components/layout/SiteShell'
+import { TechCatalogProvider } from '@/components/TechIcon/TechCatalogContext'
+import { getPublicTechCatalogMap } from '@/lib/catalog'
 import { Analytics } from '@vercel/analytics/next'
 
 export const metadata: Metadata = {
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
@@ -59,6 +58,8 @@ export default function RootLayout({
   const isMaintenance =
     process.env.MAINTENANCE_MODE === 'true' ||
     process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true'
+
+  const techCatalog = await getPublicTechCatalogMap()
 
   return (
     <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -75,16 +76,9 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {isMaintenance ? (
-          <Maintenance />
-        ) : (
-          <>
-            <Navbar />
-            {children}
-            <Footer />
-            <ChatBot />
-          </>
-        )}
+        <TechCatalogProvider catalog={techCatalog}>
+          <SiteShell isMaintenance={isMaintenance}>{children}</SiteShell>
+        </TechCatalogProvider>
         <Analytics />
       </body>
     </html>
