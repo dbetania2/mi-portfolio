@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import styles from './Projects.module.css'
 import Link from 'next/link'
+import Image from 'next/image'
 import ProjectsCarousel from '../ProjectsCarousel/ProjectsCarousel'
 
 async function getFeaturedProjects() {
@@ -20,11 +21,29 @@ export default async function Projects() {
   return (
     <section id="proyectos" className={styles.section}>
       <div className="container">
-        <h2 className="title-neon">[ PROYECTOS DESTACADOS ]</h2>
+        <header className={styles.header}>
+          <Image
+            src="/images/destello_rosa.svg"
+            alt=""
+            width={28}
+            height={28}
+            className={styles.headerSparkle}
+            aria-hidden="true"
+          />
+          <h2 className={`title-neon ${styles.sectionTitle}`}>[ PROYECTOS DESTACADOS ]</h2>
+          <Image
+            src="/images/destello_rosa.svg"
+            alt=""
+            width={28}
+            height={28}
+            className={styles.headerSparkle}
+            aria-hidden="true"
+          />
+        </header>
 
         <ProjectsCarousel projects={projects} />
 
-        <div className={styles.verMasGroup} style={{ textAlign: 'center', marginTop: '2rem' }}>
+        <div className={styles.verMasGroup}>
           <Link href="/projects" className="pixel-btn">
             VER TODOS LOS PROYECTOS
           </Link>

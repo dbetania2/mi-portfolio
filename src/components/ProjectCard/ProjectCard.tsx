@@ -19,16 +19,15 @@ export default function ProjectCard({ project: p, isFeatured }: Props) {
       )}
 
       {p.image_url && (
-        <Link href={`/projects/${p.slug}`}>
+        <Link href={`/projects/${p.slug}`} className={styles.imgLink}>
           <div className={styles.imgWrapper}>
             <Image
               src={p.image_url}
               alt={p.title}
               fill
-              sizes="(max-width: 1024px) 100vw, 350px"
+              sizes="(max-width: 1024px) 100vw, 380px"
               className={styles.imgPixelated}
             />
-            {/* Efecto de scanlines directamente sobre la imagen */}
             <div className={styles.scanlinesOverlay} />
           </div>
         </Link>
@@ -36,7 +35,6 @@ export default function ProjectCard({ project: p, isFeatured }: Props) {
 
       <h3 className={styles.title}>{p.title}</h3>
 
-      {/* Si no es destacado, mostramos la descripción (en la página de proyectos) */}
       {!isFeatured && (
         <p className={styles.description}>{p.short_description}</p>
       )}
@@ -51,11 +49,19 @@ export default function ProjectCard({ project: p, isFeatured }: Props) {
 
       <div className={styles.buttons}>
         {p.github_url && (
-          <a href={p.github_url} target="_blank" rel="noopener noreferrer" className={styles.cardBtn}>
+          <a
+            href={p.github_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.cardBtn}
+          >
             GITHUB
           </a>
         )}
-        <Link href={`/projects/${p.slug}`} className={styles.cardBtn}>
+        <Link
+          href={`/projects/${p.slug}`}
+          className={`${styles.cardBtn} ${styles.cardBtnPrimary}`}
+        >
           VER DETALLE
         </Link>
       </div>

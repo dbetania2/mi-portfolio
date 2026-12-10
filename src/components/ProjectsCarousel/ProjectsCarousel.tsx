@@ -156,7 +156,20 @@ export default function ProjectsCarousel({ projects }: { projects: Project[] }) 
               aria-label={`Proyecto ${i + 1} de ${length}: ${p.title}`}
               aria-hidden={offset !== 0}
             >
-              <div style={{ pointerEvents: offset === 0 ? 'auto' : 'none' }}>
+              <div className={styles.slideInner} style={{ pointerEvents: offset === 0 ? 'auto' : 'none' }}>
+                {offset === 0 && (
+                  <svg
+                    className={styles.activeRays}
+                    viewBox="0 0 36 36"
+                    width="34"
+                    height="34"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 18 L6 4" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+                    <path d="M12 24 L26 11" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+                    <path d="M16 31 L32 27" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+                  </svg>
+                )}
                 <ProjectCard project={p} isFeatured={true} />
               </div>
             </div>
